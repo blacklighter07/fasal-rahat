@@ -61,6 +61,23 @@ describe("AI न चले तो", () => {
     expect(create).toHaveBeenCalledWith(expect.objectContaining({ store: false }), expect.anything());
   });
 
+  it("पहला मॉडल अटके तो दूसरा जवाब देता है", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const create = vi.fn()
+      .mockRejectedValueOnce(Object.assign(new Error(), { name: "APIConnectionTimeoutError" }))
+      .mockResolvedValueOnce({ status: "completed", output_text: JSON.stringify(good), usage });
+    const { result } = await runTask(task, withReply(create));
+    expect(result).toEqual({ ok: true, data: good });
+    expect(create.mock.calls.map(([request]) => request.model)).toEqual(["gemini-helium", "gemini-3.5-flash-lite"]);
+  });
+
+  it("कुंजी गलत हो तो दूसरा मॉडल नहीं आज़माता", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const create = vi.fn().mockRejectedValue(Object.assign(new Error(), { name: "AuthenticationError", status: 401 }));
+    await runTask(task, withReply(create));
+    expect(create).toHaveBeenCalledTimes(1);
+  });
+
   it.each([
     ["अधूरा", "incomplete", JSON.stringify(good)],
     ["असफल", "failed", undefined],

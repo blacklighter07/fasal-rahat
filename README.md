@@ -15,6 +15,8 @@ The password for all four is `rahat-2026`. The login page also opens each accoun
 
 **A five-minute tour:** open `patwari12` → हरिओम कुशवाह (top of the list, past the deadline) → type or dictate field notes → fill the form from the notes → save → publish the list. Then open `tehsildar` and decide the same case.
 
+**Live app:** https://fasal-rahat.vercel.app (press a demo account on the login page to open it)
+
 ## The problem and who it affects
 
 When hail, frost or rain destroys a crop, the farmer is owed relief at fixed rates. The state's own limit for deciding is 30 working days. Three things get in the way:
@@ -101,7 +103,7 @@ I have not yet watched a patwari use this. That is the first thing I would do ne
 - **Permissions are checked on the server** for every page, photo, action and AI call.
 - **SQLite through libSQL.** A local file needs no setup, and the same code talks to a hosted Turso database.
 - **Next.js with TypeScript, one stylesheet, few dependencies.** Server-rendered pages keep the phone's work small.
-- **Gemini (`gemini-helium`) with structured outputs.** Replies must match a schema, and Google is told not to store requests. Calls have a 25-second timeout, one retry and a daily limit for the open demo.
+- **Gemini with structured outputs, and a second model as backup.** Replies must match a schema, and Google is told not to store requests. `gemini-helium` writes better, but on the live app it sometimes took over 20 seconds, and the free plan allows 20 requests a day. If it fails or takes more than 8 seconds, `gemini-3.5-flash-lite` answers instead. A daily limit protects the open demo.
 
 ```
 src/lib/rules.ts      rates, limits, relief calculation
