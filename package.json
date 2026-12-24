@@ -1,0 +1,33 @@
+{
+  "name": "fasal-rahat",
+  "version": "1.0.0",
+  "private": true,
+  "description": "फसल क्षति राहत (RBC 6-4) के लिए पटवारी और तहसीलदार का कार्यप्रवाह",
+  "scripts": {
+    "dev": "next dev -p 3210",
+    "build": "next build",
+    "start": "next start -p 3210",
+    "seed": "node --env-file-if-exists=.env.local scripts/seed.ts",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "engines": {
+    "node": ">=22.18"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.24.0",
+    "@libsql/client": "^0.18.0",
+    "next": "^16.5.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "typescript": "^7.1.2",
+    "vitest": "^4.1.12"
+  },
+  "type": "module"
+}
