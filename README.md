@@ -140,7 +140,7 @@ npm run typecheck
 npm run build
 ```
 
-**To deploy:** set `SESSION_SECRET` (`openssl rand -hex 32`), `DEMO_MODE=1`, `GEMINI_API_KEY`, and on hosts without a disk, such as Vercel, `DATABASE_URL` and `DATABASE_AUTH_TOKEN` for a Turso database.
+**To deploy on Vercel:** import the repo, set `SESSION_SECRET` (`openssl rand -hex 32`), `DEMO_MODE=1` and `GEMINI_API_KEY`, then add Turso from the project's Storage tab, which fills in the database settings. On another host, set `DATABASE_URL` and `DATABASE_AUTH_TOKEN` for a Turso database, or leave them empty to use a file on disk.
 
 ## Use of AI tools
 

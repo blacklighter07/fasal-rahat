@@ -73,7 +73,10 @@ CREATE TABLE IF NOT EXISTS ai_calls (
 );
 `;
 
-export function openDb(url = process.env.DATABASE_URL, authToken = process.env.DATABASE_AUTH_TOKEN): Client {
+// TURSO_* नाम Vercel का Turso इंटीग्रेशन खुद भरता है।
+const { DATABASE_URL, DATABASE_AUTH_TOKEN, TURSO_DATABASE_URL, TURSO_AUTH_TOKEN } = process.env;
+
+export function openDb(url = DATABASE_URL || TURSO_DATABASE_URL, authToken = DATABASE_AUTH_TOKEN || TURSO_AUTH_TOKEN): Client {
   if (!url) {
     mkdirSync("data", { recursive: true });
     url = "file:data/fasal-rahat.db";
