@@ -1,7 +1,8 @@
 import type { NextConfig } from "next";
 
 const config: NextConfig = {
-  serverExternalPackages: ["@libsql/client"],
+  // genai: बंडल में क्लास के नाम छोटे हो जाते हैं, और run.ts त्रुटि को नाम से पहचानता है।
+  serverExternalPackages: ["@libsql/client", "@google/genai"],
   devIndicators: false,
   turbopack: { root: import.meta.dirname },
   experimental: { serverActions: { bodySizeLimit: "1mb" } },

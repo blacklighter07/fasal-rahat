@@ -1,7 +1,6 @@
-import Anthropic from "@anthropic-ai/sdk";
 import { describe, expect, it, vi } from "vitest";
 import { factsText, redact } from "../src/lib/ai/facts.ts";
-import { runTask } from "../src/lib/ai/run.ts";
+import { runTask, type AiClient } from "../src/lib/ai/run.ts";
 import { groundSurvey, visitTask } from "../src/lib/ai/tasks.ts";
 import { app, survey } from "./fixtures.ts";
 
@@ -45,26 +44,42 @@ describe("सर्वे नोट से भरे मान", () => {
 });
 
 describe("AI न चले तो", () => {
-  const withParse = (parse: () => Promise<unknown>) => ({ beta: { messages: { parse } } }) as unknown as Anthropic;
+  const withReply = (create: () => Promise<unknown>) => ({ interactions: { create } }) as unknown as AiClient;
   const task = visitTask(app(), []);
-  const usage = { input_tokens: 10, output_tokens: 5 };
+  const usage = { total_input_tokens: 10, total_output_tokens: 3, total_thought_tokens: 2 };
+  const good = { summary: "सार", look: [] };
 
   it("सही जवाब लौटता है", async () => {
-    const data = { summary: "सार", look: [] };
-    const { result, usage: used } = await runTask(task, withParse(async () => ({ stop_reason: "end_turn", parsed_output: data, usage })));
-    expect(result).toEqual({ ok: true, data });
+    const { result, usage: used } = await runTask(task, withReply(async () => ({ status: "completed", output_text: JSON.stringify(good), usage })));
+    expect(result).toEqual({ ok: true, data: good });
     expect(used).toMatchObject({ ok: true, inputTokens: 10, outputTokens: 5 });
   });
 
-  it.each(["refusal", "max_tokens", "schema_enforcement_failed"])("%s पर अधूरा जवाब नहीं दिखाता", async (stop_reason) => {
+  it("Google के पास अनुरोध जमा नहीं रहता", async () => {
+    const create = vi.fn(async () => ({ status: "completed", output_text: JSON.stringify(good), usage }));
+    await runTask(task, withReply(create));
+    expect(create).toHaveBeenCalledWith(expect.objectContaining({ store: false }), expect.anything());
+  });
+
+  it.each([
+    ["अधूरा", "incomplete", JSON.stringify(good)],
+    ["असफल", "failed", undefined],
+    ["कटा हुआ JSON", "completed", '{"summary": "आ'],
+    ["गलत ढाँचा", "completed", '{"summary": "आधा"}'],
+  ])("%s जवाब नहीं दिखाता", async (_, status, output_text) => {
     vi.spyOn(console, "error").mockImplementation(() => {});
-    const { result } = await runTask(task, withParse(async () => ({ stop_reason, parsed_output: { summary: "आधा" }, usage })));
+    const { result } = await runTask(task, withReply(async () => ({ status, output_text, usage })));
     expect(result.ok).toBe(false);
   });
 
-  it("समय निकलने पर साफ़ संदेश, और हाथ से काम का रास्ता", async () => {
+  it.each([
+    [{ name: "APIConnectionTimeoutError" }, "AI ने समय पर जवाब नहीं दिया।"],
+    [{ name: "RateLimitError", status: 429 }, "AI पर अभी बहुत काम है। थोड़ी देर में फिर कोशिश करें।"],
+    [{ name: "BadRequestError", status: 400, body: '{"reason":"API_KEY_INVALID"}' }, "AI सेवा की कुंजी काम नहीं कर रही है।"],
+    [{ name: "PermissionDeniedError", status: 403 }, "AI सेवा की कुंजी काम नहीं कर रही है।"],
+  ])("$name पर साफ़ संदेश, और हाथ से काम का रास्ता", async (error, message) => {
     vi.spyOn(console, "error").mockImplementation(() => {});
-    const { result } = await runTask(task, withParse(async () => { throw new Anthropic.APIConnectionTimeoutError(); }));
-    expect(result).toEqual({ ok: false, message: "AI ने समय पर जवाब नहीं दिया। आप बिना AI के आगे बढ़ सकते हैं।" });
+    const { result } = await runTask(task, withReply(async () => { throw Object.assign(new Error(), error); }));
+    expect(result).toEqual({ ok: false, message: `${message} आप बिना AI के आगे बढ़ सकते हैं।` });
   });
 });

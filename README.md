@@ -72,6 +72,7 @@ The circulars were read as scans on [mppatwari.com](https://mppatwari.com/crop_d
 - In the survey, each value must come with the exact words from the notes. If those words are not there, the app drops the value. The patwari sees the words under each box and must confirm them.
 - If the notes give the area in bigha, the app asks the patwari to convert it, because a bigha differs by region.
 - Farmer and father names, mobile, bank account, IFSC, coordinates and photos are not sent. Names and long numbers are also removed from free text. Village and khasra number are sent, so this is reduced data, not anonymous data.
+- Google may use what is sent on Gemini's free plan to improve its products. That is acceptable for this fictional demo. Real cases would need the paid plan.
 - The note sheet records what AI filled and whether the person changed it.
 
 If the AI is slow, down or not configured, the screen says so and every step still works by hand.
@@ -100,7 +101,7 @@ I have not yet watched a patwari use this. That is the first thing I would do ne
 - **Permissions are checked on the server** for every page, photo, action and AI call.
 - **SQLite through libSQL.** A local file needs no setup, and the same code talks to a hosted Turso database.
 - **Next.js with TypeScript, one stylesheet, few dependencies.** Server-rendered pages keep the phone's work small.
-- **Claude (`claude-opus-5-6`) with structured outputs.** Replies must match a schema. Calls have a 25-second timeout, one retry and a daily limit for the open demo.
+- **Gemini (`gemini-helium`) with structured outputs.** Replies must match a schema, and Google is told not to store requests. Calls have a 25-second timeout, one retry and a daily limit for the open demo.
 
 ```
 src/lib/rules.ts      rates, limits, relief calculation
@@ -131,7 +132,7 @@ cp .env.example .env.local
 npm run dev
 ```
 
-Open http://localhost:3210. Demo data loads on the first visit. AI is optional: add `ANTHROPIC_API_KEY` to `.env.local` to turn it on.
+Open http://localhost:3210. Demo data loads on the first visit. AI is optional: add `GEMINI_API_KEY` to `.env.local` to turn it on.
 
 ```bash
 npm test
@@ -139,7 +140,7 @@ npm run typecheck
 npm run build
 ```
 
-**To deploy:** set `SESSION_SECRET` (`openssl rand -hex 32`), `DEMO_MODE=1`, `ANTHROPIC_API_KEY`, and on hosts without a disk, such as Vercel, `DATABASE_URL` and `DATABASE_AUTH_TOKEN` for a Turso database.
+**To deploy:** set `SESSION_SECRET` (`openssl rand -hex 32`), `DEMO_MODE=1`, `GEMINI_API_KEY`, and on hosts without a disk, such as Vercel, `DATABASE_URL` and `DATABASE_AUTH_TOKEN` for a Turso database.
 
 ## Use of AI tools
 
